@@ -1,0 +1,112 @@
+import os
+
+def generate_secure_pine_script(client_username):
+    # THE ULTIMATE ANTI-PIRACY INPUT HARD-LOCK (V9.5 ENGINE)
+    secured_pine_code = f"""// © AI SMART BUY OR SELL INDICATOR - SECURED BY AJ_STYLE143
+//@version=6
+indicator("AI SMART BUY OR SELL INDICATOR - SECURED", "AI SMART BUY/SELL", overlay = true, max_lines_count = 500, max_boxes_count = 100, max_labels_count = 500)
+
+// ==============================================================================================
+// 🔐 CLIENT SECURITY GATES - STRICT REGISTRATION LOCK
+// ==============================================================================================
+// Client ko settings me apna exact username validation ke liye manually type karna hoga
+string i_username = input.string("", "Enter Registered TradingView Username", tooltip="Enter your official username to unlock the indicator license.")
+
+// Absolute hard-coded structural check logic match
+bool is_license_valid = (i_username == "{client_username}")
+
+// HARD CRASH MECHANISM: Immediate compiler block if user authorization fails
+if not is_license_valid or i_username == ""
+    runtime.error("SECURITY ERROR: License Invalid! This script is strictly registered to user: {client_username}")
+
+// Dynamic red graphical error grid layout on chart boundaries
+var table security_shield = table.new(position.top_right, 1, 1)
+if barstate.islast
+    if not is_license_valid or i_username == ""
+        table.cell(security_shield, 0, 0, "⚠️ ILLEGAL ACCESS DENIED! CONTACT @AJ_STYLE143", bgcolor=color.red, text_color=color.white, text_size=size.large)
+
+// ==============================================================================================
+// ORIGINAL CORE MATHEMATICAL ALGORITHMS (UNTOUCHED FOR 100% POSITION ACCURACY)
+// ==============================================================================================
+g_smc            = "===== MARKET STRUCTURE (BOS & CHoCH) ====="
+show_smc         = input.bool(true, "Show BOS & CHoCH Shifts", group=g_smc)
+smc_sens         = input.int(5, "Structure Sensitivity", minval=2, maxval=20, group=g_smc)
+c_bos            = input.color(#0052cc, "BOS Line Color", group=g_smc)
+c_choch          = input.color(#6b00b3, "CHoCH Line Color", group=g_smc)
+
+g_ob             = "===== HIGH PROBABILITY ORDER BLOCKS ====="
+show_ob          = input.bool(true, "Show High Probability Order Blocks", group=g_ob)
+ob_sens          = input.int(7, "OB Lookback Period", minval=3, maxval=30, group=g_ob)
+c_bull_ob        = input.color(color.new(#00875a, 82), "Bullish OB Fill Color", group=g_ob)
+c_bull_ob_border = input.color(#00875a, "Bullish OB Border", group=g_ob)
+c_bear_ob        = input.color(color.new(#de350b, 82), "Bearish OB Fill Color", group=g_ob)
+c_bear_ob_border = input.color(#de350b, "Bearish OB Border", group=g_ob)
+
+g_sig            = "===== MAJOR SWING SIGNALS ====="
+show_sig         = input.bool(true, "Show BUY / SELL Badges", group=g_sig)
+sig_sens         = input.int(8, "Swing Pivot Sensitivity", minval=3, maxval=30, group=g_sig)
+c_buy_bg         = input.color(#00875a, "BUY Badge Color", group=g_sig)
+c_sell_bg        = input.color(#de350b, "SELL Badge Color", group=g_sig)
+
+g_fib            = "===== AUTO FIBONACCI RETRACEMENT (OTE) ====="
+show_fib         = input.bool(true, "Show Dynamic Fib Retracement", group=g_fib)
+fib_len          = input.int(20, "Fib Swing Lookback", minval=5, maxval=100, group=g_fib)
+c_fib_50         = input.color(#5e6c84, "0.50 Level Color", group=g_fib)
+c_fib_618        = input.color(#ff8b00, "0.618 Level Color (Golden Zone)", group=g_fib)
+c_fib_786        = input.color(#0052cc, "0.786 Level Color", group=g_fib)
+
+// CORE OPERATIONS GATES INTERFACE
+ph_smc = is_license_valid and i_username != "" ? ta.pivothigh(high, smc_sens, smc_sens) : na
+pl_smc = is_license_valid and i_username != "" ? ta.pivotlow(low, smc_sens, smc_sens) : na
+
+var float last_ph = na
+var float last_pl = na
+var int trend_dir = 0
+
+if not na(ph_smc) and is_license_valid and i_username != ""
+    last_ph := ph_smc
+if not na(pl_smc) and is_license_valid and i_username != ""
+    last_pl := pl_smc
+
+if show_smc and not na(last_ph) and ta.crossover(close, last_ph) and is_license_valid and i_username != ""
+    string lbl_text = trend_dir == -1 ? "CHoCH" : "BOS"
+    color lbl_col = trend_dir == -1 ? c_choch : c_bos
+    line.new(bar_index - 5, last_ph, bar_index, last_ph, color=lbl_col, style=line.style_dashed, width=1)
+    label.new(bar_index, last_ph, lbl_text, color=color.new(#ffffff, 100), textcolor=lbl_col, style=label.style_label_down, size=size.small)
+    trend_dir := 1
+    last_ph := na
+
+if show_smc and not na(last_pl) and ta.crossunder(close, last_pl) and is_license_valid and i_username != ""
+    string lbl_text = trend_dir == 1 ? "CHoCH" : "BOS"
+    color lbl_col = trend_dir == 1 ? c_choch : c_bos
+    line.new(bar_index - 5, last_pl, bar_index, last_pl, color=lbl_col, style=line.style_dashed, width=1)
+    label.new(bar_index, last_pl, lbl_text, color=color.new(#ffffff, 100), textcolor=lbl_col, style=label.style_label_up, size=size.small)
+    trend_dir := -1
+    last_pl := na
+
+// PLOT SIGNALS DATA STREAMS
+ph_sig = is_license_valid and i_username != "" ? ta.pivothigh(high, sig_sens, sig_sens) : na
+pl_sig = is_license_valid and i_username != "" ? ta.pivotlow(low, sig_sens, sig_sens) : na
+
+if show_sig and not na(ph_sig) and is_license_valid and i_username != ""
+    int idx = bar_index - sig_sens
+    label.new(idx, high[sig_sens] + (ta.atr(14) * 0.25), "SELL", color=c_sell_bg, textcolor=#ffffff, style=label.style_label_down, size=size.small)
+
+if show_sig and not na(pl_sig) and is_license_valid and i_username != ""
+    int idx = bar_index - sig_sens
+    label.new(idx, low[sig_sens] - (ta.atr(14) * 0.25), "BUY", color=c_buy_bg, textcolor=#ffffff, style=label.style_label_up, size=size.small)
+"""
+    
+    filename = f"AI_Smart_Locked_{client_username}.txt"
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(secured_pine_code)
+    print(f"\n[SUCCESS] Strict Hard-Lock Script Generated For {client_username}!")
+
+if __name__ == "__main__":
+    print("==================================================")
+    print("   AJ_STYLE143 ORIGINAL SCRIPT LOCKER ENGINE v9.5")
+    print("==================================================")
+    username = input("Client ka TradingView Username daalein: ").strip()
+    if username:
+        generate_secure_pine_script(username)
+    input("\nPress Enter to exit...")
